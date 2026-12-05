@@ -7,7 +7,7 @@ description: Deploy a Tailscale exit node with an XFCE + TigerVNC desktop reacha
 
 Deploy a self-contained **Tailscale exit node** and **authenticated XFCE + TigerVNC desktop** on a Linux host so any peer on the same tailnet can connect directly to `vnc://<node-name>:5901` (or `vnc://<tailscale-ip>:5901`) and route traffic through the host as an exit node.
 
-This skill is designed to be standalone and portable across hosts. If the target is a **rootless container** without `systemd` or `/dev/net/tun`, use the rootless PRoot/userspace-Tailscale adapter (`canada-recovery` / `canada/RECOVERY.md`) instead.
+This skill is designed to be standalone and portable across hosts. For a rootless container that must offer an exit node, see the rootless adapter (`canada-recovery` / `canada/RECOVERY.md`). For a regular rootless tailnet node with direct access to its workspace desktop, use [Tailscale userspace VNC](../tailscale-userspace-vnc/SKILL.md).
 
 ## Inputs to Confirm
 

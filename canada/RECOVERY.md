@@ -7,6 +7,8 @@ over SSH by `push.sh`.
 
 > **Using a normal Linux host with `root` + `systemd`?** You do not need this PRoot/userspace
 > adapter — follow [`.claude/skills/tailscale-exit-vnc/SKILL.md`](../.claude/skills/tailscale-exit-vnc/SKILL.md) instead.
+>
+> For direct VNC on a regular rootless tailnet node, use [Tailscale userspace VNC](../.claude/skills/tailscale-userspace-vnc/SKILL.md).
 
 Read `../DESIGN.md` for the decision method. Inspect the actual host and retained state
 first before running recovery.

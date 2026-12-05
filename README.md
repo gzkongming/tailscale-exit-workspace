@@ -5,6 +5,7 @@ A containerized Linux development workspace whose **entire** outbound traffic an
 The repository also includes:
 - A standalone agent skill ([`.claude/skills/tailscale-exit-vnc/SKILL.md`](.claude/skills/tailscale-exit-vnc/SKILL.md)) to deploy a **Tailscale exit node + XFCE/TigerVNC (`:5901`) desktop** on any standard Linux machine with direct Tailscale VNC access (`vnc://<node-name>:5901`).
 - A tested **rootless container adapter** (`canada/`) for environments without `root`, `systemd`, or `/dev/net/tun` (PRoot Ubuntu XFCE + TigerVNC + userspace `tailscaled`).
+- A [rootless VNC-only skill](.claude/skills/tailscale-userspace-vnc/SKILL.md) for a workspace that needs its own Tailscale IP on TCP `5901` while keeping its existing gateway and exit-node routing.
 - Design methodology in [DESIGN.md](DESIGN.md): preserve intent, inspect the target environment, resolve current stable/LTS releases, and verify capabilities.
 
 ## Architecture
@@ -59,6 +60,8 @@ Deploy any number of independent instances using `hosts/<code>.env`. Two sanitiz
    Only `/home/dev` (files, shell history, CLI logins) survives an image rebuild; packages installed inside a running container via `apt` do not. Add permanent packages to `workspace/Dockerfile`. Before replacing a running workspace, `deploy.sh` checks for hand-installed packages missing from the new image and stops unless `--drop-local-packages` is passed.
 
 ## Setting Up the Exit Node + VNC Desktop
+
+For a rootless workspace that only needs direct access to its desktop, see [Tailscale userspace VNC](.claude/skills/tailscale-userspace-vnc/SKILL.md).
 
 Choose the path that matches your exit-node host:
 
