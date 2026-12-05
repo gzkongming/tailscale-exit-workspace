@@ -1,0 +1,16 @@
+# Optional ~/.ssh/config for `dev` inside a VPS workspace (installed by deploy.sh when
+# saved as hosts/<code>/ssh_config and the workspace has no ~/.ssh/config yet).
+# Routes private LAN SSH targets through a Tailscale jump host inside the kill switch.
+
+Host cw-jump
+    HostName 100.64.0.10
+    Port 22
+    User root
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%C
+    ControlPersist 1h
+    ServerAliveInterval 30
+
+Host 192.168.1.* !192.168.1.10
+    ProxyJump cw-jump
+    ServerAliveInterval 30

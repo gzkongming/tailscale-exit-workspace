@@ -1,0 +1,19 @@
+# Claude Code: local settings and credentials stay out; project skills are tracked
+.claude/*
+!.claude/skills/
+
+# Keep real site configs out of Git; track only the example templates
+hosts/*.env
+hosts/*/*.service
+hosts/*/ssh_config
+!hosts/home.env
+!hosts/vps.env
+!hosts/*/*.example
+
+# Private bootstrap input
+.vnc-password
+
+# Per-rebuild choices/results; these are records, not permanent version policy
+.rebuild/
+canada/rebuild-lock.json
+__pycache__/

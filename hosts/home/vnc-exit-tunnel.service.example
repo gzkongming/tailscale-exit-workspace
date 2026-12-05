@@ -1,0 +1,20 @@
+# Optional example systemd unit if your exit-node container runs rootless/userspace
+# and needs an SSH port-forward to expose VNC on a LAN host.
+# On a standard Linux exit node, prefer `tailscale serve --bg --tcp=5901 tcp://127.0.0.1:5901`
+# (see .claude/skills/tailscale-exit-vnc/SKILL.md) so no SSH tunnel is needed.
+#
+# Copy to hosts/<your-code>/vnc-exit-tunnel.service and replace placeholders.
+
+[Unit]
+Description=VNC tunnel 192.168.1.10:15901 -> Exit Ubuntu desktop (127.0.0.1:5901)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStartPre=-/usr/bin/ssh -o BatchMode=yes -o ConnectTimeout=20 -o IdentitiesOnly=yes -i /root/.ssh/id_ed25519_exit -p 2223 dev02@100.64.0.20 "ubuntu-desktop/desktop.sh start; tailscale/ts.sh start"
+ExecStart=/usr/bin/ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o IdentitiesOnly=yes -i /root/.ssh/id_ed25519_exit -p 2223 -L 192.168.1.10:15901:127.0.0.1:5901 dev02@100.64.0.20
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

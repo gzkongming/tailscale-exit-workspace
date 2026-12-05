@@ -1,0 +1,9 @@
+{
+  "policies": {
+    "RequestedLocales": ["en-CA"],
+    "Preferences": {
+      "intl.accept_languages": { "Value": "en-CA, en", "Status": "user" },
+      "spellchecker.dictionary": { "Value": "en-CA", "Status": "default" }
+    }
+  }
+}

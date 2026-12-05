@@ -1,0 +1,5 @@
+#!/bin/sh
+# Under proot, gtk-update-icon-cache loops forever on the hidpi icon themes
+# (directory symlinks such as actions@2x -> actions), so skip their caches.
+for a in "$@"; do case "$a" in *-hidpi*) exit 0 ;; esac; done
+exec /usr/bin/gtk-update-icon-cache "$@"

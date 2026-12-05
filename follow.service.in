@@ -1,0 +1,14 @@
+[Unit]
+Description=Keep @WORKSPACE@ in @GATEWAY@'s network namespace
+After=docker.service
+Requires=docker.service
+
+[Service]
+# Installed by deploy.sh as /etc/systemd/system/@PROJECT@-follow.service. Runs an
+# installed copy of follow-gateway.sh, so this doesn't depend on the repo directory.
+ExecStart=/usr/local/sbin/canada-workspace-follow @GATEWAY@ @WORKSPACE@
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

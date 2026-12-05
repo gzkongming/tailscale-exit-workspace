@@ -1,0 +1,50 @@
+#!/usr/sbin/nft -f
+# Fail-closed firewall for the network namespace shared by gateway and workspace.
+# entrypoint.sh loads it before tailscaled starts, so nothing can leak while the
+# tunnel is down, starting, or pointed at no exit node. Allowed out:
+#   - loopback
+#   - tailscale0, i.e. traffic routed to the Canada exit node
+#   - direct traffic to the instance's LAN networks (set lan, filled by entrypoint.sh
+#     from CW_LAN_CIDRS; empty on hosts without a LAN), so the workspace can reach
+#     other machines on the home network by IP (public traffic still leaves only
+#     through the tunnel)
+#   - direct traffic to the Docker host itself (set dockerhost: the bridge gateway,
+#     filled by entrypoint.sh), e.g. ssh or ping to 172.17.0.1
+#   - tailscaled's own encrypted underlay traffic, recognised by the fwmark it puts
+#     on its sockets (0x80000 in mask 0xff0000). Setting a mark needs CAP_NET_ADMIN,
+#     which only the gateway container has.
+# Plain DNS (53, 853) outside the tunnel is dropped before all of these exceptions:
+# even from tailscaled (it falls back to its built-in DoH bootstrap), and to the LAN or
+# the Docker host, whose resolvers (such as the home router) would ask the local ISP.
+
+table inet killswitch
+delete table inet killswitch
+
+table inet killswitch {
+    set lan {
+        type ipv4_addr
+        flags interval
+    }
+
+    set dockerhost {
+        type ipv4_addr
+    }
+
+    chain output {
+        type filter hook output priority filter - 10; policy drop;
+        oifname "lo" accept
+        oifname "tailscale0" accept
+        meta l4proto { tcp, udp } th dport { 53, 853 } counter drop
+        ip daddr @lan accept
+        ip daddr @dockerhost accept
+        meta mark & 0x00ff0000 == 0x00080000 accept
+        counter drop
+    }
+
+    chain input {
+        type filter hook input priority filter - 10; policy drop;
+        iifname "lo" accept
+        ct state established,related accept
+        counter drop
+    }
+}

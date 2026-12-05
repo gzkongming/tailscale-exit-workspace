@@ -1,0 +1,63 @@
+# One file for every instance; names and settings come from hosts/<code>.env:
+#   docker compose --env-file hosts/<code>.env ...   (or deploy.sh/build.sh/verify.sh <code>)
+name: ${CW_PROJECT:?use --env-file hosts/<code>.env}
+
+services:
+  # Owns the network namespace: kill switch + Tailscale routed to the Canada exit node
+  gateway:
+    build:
+      context: ./gateway
+      args:
+        UBUNTU_IMAGE: ${UBUNTU_IMAGE:-ubuntu:latest}
+        TS_VERSION: ${TS_VERSION:-latest}
+        TS_SHA256: ${TS_SHA256:-}
+        # Baked into the image (ts-up.sh, entrypoint.sh): build args don't count towards
+        # the container's config hash, so these never force a recreate on their own
+        CW_NODE_NAME: ${CW_NODE_NAME:?}
+        CW_EXIT_NODE: ${CW_EXIT_NODE:?}
+        CW_LAN_CIDRS: ${CW_LAN_CIDRS-}
+    image: ${CW_GATEWAY:?}:${CANADA_IMAGE_TAG:-latest}
+    container_name: ${CW_GATEWAY:?}
+    hostname: ${CW_HOSTNAME:?}
+    # Default bridge on purpose: user-defined networks add Docker's embedded DNS
+    # (127.0.0.11), which resolves through the host and would bypass the tunnel
+    network_mode: bridge
+    dns:
+      - 100.100.100.100
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - gateway-state:/var/lib/tailscale
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+
+  # Where you work. Shares the gateway's network namespace but has no NET_ADMIN,
+  # so nothing inside can change the firewall or routes.
+  workspace:
+    build:
+      context: ./workspace
+      args:
+        UBUNTU_IMAGE: ${UBUNTU_IMAGE:-ubuntu:latest}
+    image: ${CW_WORKSPACE:?}:${CANADA_IMAGE_TAG:-latest}
+    container_name: ${CW_WORKSPACE:?}
+    network_mode: service:gateway
+    depends_on:
+      - gateway
+    cap_drop:
+      - NET_ADMIN
+      - NET_RAW
+    init: true
+    volumes:
+      - home:/home/dev
+    restart: unless-stopped
+
+volumes:
+  gateway-state:
+  home:
